@@ -85,16 +85,16 @@ variable "cloudflare_zone_id" {
 | **error_document** | `string` | No | This corresponds to the default error document. (Defaults to error.html) |
 | **subdomains** | `list(string)` | No | A list of subdomains to point to the same S3 website (e.g., ["www"]). |
 | **tags** | `map(string)` | No | Tags you would like to apply across AWS resources. |
-| **directory_index_rewrite** | `bool` | No | Rewrite folder URLs to `index.html` with a viewer-request CloudFront Function. (Defaults to true) |
+| **directory_index_rewrite** | `bool` | No | Serve folder URLs with a viewer-request CloudFront Function: `/path/` is rewritten to `/path/index.html`, extensionless `/path` is redirected (301) to `/path/`. (Defaults to true) |
 
 ## Folder URLs
 CloudFront in front of a private S3 bucket (Origin Access Control) only applies `default_root_object` to the root path `/`. Without help, `/docs/` or `/docs` returns an error because S3 has no object with that key.
 
-By default this module attaches a small viewer-request CloudFront Function (`functions/directory-index.js`) that rewrites:
-- `/path/` to `/path/index.html`
-- `/path` (last segment has no `.`) to `/path/index.html`
+By default this module attaches a small viewer-request CloudFront Function (`functions/directory-index.js`) that:
+- rewrites `/path/` internally to `/path/index.html`
+- redirects `/path` (last segment has no `.`) with a 301 to `/path/`, keeping the query string, so relative links in the page resolve against the folder
 
-The root path and URIs with a file extension are left unchanged. Set `directory_index_rewrite = false` to disable the function.
+The root path and URIs with a file extension are left unchanged. The function name is derived from `bucket_name` (invalid characters replaced with `-`, truncated to stay within CloudFront's 64 character limit). Set `directory_index_rewrite = false` to disable the function.
 
 
 

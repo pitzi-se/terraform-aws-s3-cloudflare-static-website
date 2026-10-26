@@ -41,5 +41,5 @@ variable "bucket_owners" {
 variable "directory_index_rewrite" {
   type        = bool
   default     = true
-  description = "Rewrite folder URLs (/path/ and extensionless /path) to /path/index.html with a viewer-request CloudFront Function"
+  description = "Serve folder URLs with a viewer-request CloudFront Function: /path/ is rewritten to /path/index.html and extensionless /path is redirected (301) to /path/"
 }

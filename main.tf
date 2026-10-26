@@ -140,8 +140,9 @@ resource "aws_cloudfront_origin_access_control" "oac" {
 
 /* 4b. Viewer-request function mapping folder URLs to their index document */
 resource "aws_cloudfront_function" "directory_index" {
+  # CloudFront function names allow [A-Za-z0-9_-] and at most 64 chars (48 + 16).
   count   = var.directory_index_rewrite ? 1 : 0
-  name    = "${replace(var.bucket_name, ".", "-")}-directory-index"
+  name    = "${substr(replace(var.bucket_name, "/[^a-zA-Z0-9_-]/", "-"), 0, 48)}-directory-index"
   runtime = "cloudfront-js-2.0"
   publish = true
   code    = file("${path.module}/functions/directory-index.js")
