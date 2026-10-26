@@ -49,7 +49,7 @@ provider "cloudflare" {
 }
 
 module "static-web-hosting" {
-  source = "github.com/pitzi-se/terraform-aws-s3-cloudflare-static-website?ref=v1.0.0"
+  source = "github.com/pitzi-se/terraform-aws-s3-cloudflare-static-website?ref=v1.1.0"
 
   region             = "us-east-1"
   bucket_name        = "example-website-bucket"
@@ -282,4 +282,10 @@ Plan: 6 to add, 0 to change, 0 to destroy.
 Note: You didn't specify an "-out" parameter to save this plan, so Terraform
 can't guarantee that exactly these actions will be performed if
 "terraform apply" is subsequently run.
+```
+
+## Development
+The directory-index CloudFront Function has a Node test suite. Run it from the repository root:
+```zsh
+node --test tests/*.test.mjs
 ```
