@@ -31,11 +31,11 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 6.0"
+      version = "~> 6.70"
     }
     cloudflare = {
       source  = "cloudflare/cloudflare"
-      version = "~> 5.12"
+      version = "~> 5.28"
     }
   }
 }
