@@ -38,3 +38,8 @@ variable "bucket_owners" {
   type        = list(string)
   description = "The ARNs of the principals that should be bucket owners."
 }
+variable "directory_index_rewrite" {
+  type        = bool
+  default     = true
+  description = "Rewrite folder URLs (/path/ and extensionless /path) to /path/index.html with a viewer-request CloudFront Function"
+}
