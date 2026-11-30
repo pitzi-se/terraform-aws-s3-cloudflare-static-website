@@ -138,6 +138,16 @@ resource "aws_cloudfront_origin_access_control" "oac" {
   signing_protocol                  = "sigv4"
 }
 
+/* 4b. Viewer-request function mapping folder URLs to their index document */
+resource "aws_cloudfront_function" "directory_index" {
+  # CloudFront function names allow [A-Za-z0-9_-] and at most 64 chars (48 + 16).
+  count   = var.directory_index_rewrite ? 1 : 0
+  name    = "${substr(replace(var.bucket_name, "/[^a-zA-Z0-9_-]/", "-"), 0, 48)}-directory-index"
+  runtime = "cloudfront-js-2.0"
+  publish = true
+  code    = file("${path.module}/functions/directory-index.js")
+}
+
 /* 5. Provision cloudfront distribution infront of S3 bucket */
 resource "aws_cloudfront_distribution" "dist" {
   depends_on = [aws_s3_bucket.bucket, aws_acm_certificate_validation.cert, aws_s3_bucket_website_configuration.bucket_website, aws_s3_bucket_acl.acl]
@@ -177,6 +187,14 @@ resource "aws_cloudfront_distribution" "dist" {
     min_ttl                = 0
     default_ttl            = 3600
     max_ttl                = 86400
+
+    dynamic "function_association" {
+      for_each = aws_cloudfront_function.directory_index
+      content {
+        event_type   = "viewer-request"
+        function_arn = function_association.value.arn
+      }
+    }
   }
 
   viewer_certificate {
